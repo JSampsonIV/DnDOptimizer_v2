@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+#Setup files
+dnd-spells.csv
+populate_spells.py
+populate_spells.sql

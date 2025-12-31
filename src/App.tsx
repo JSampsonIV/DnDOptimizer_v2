@@ -1,37 +1,40 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import Components from './Components'
+import { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 
-function App() {
-  const [count, setCount] = useState(0)
+const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-      <Components />
-    </>
-  )
+// Define the type for your Character data
+interface Character {
+  character_id: number;
+  name: string;
+  // Add other fields from your Character table as needed
 }
 
-export default App
+function App() {
+  const [Character, setCharacter] = useState<Character[]>([]);
+
+  useEffect(() => {
+    getCharacter();
+  }, []);
+
+  async function getCharacter() {
+    const { data, error } = await supabase.from("Character").select();
+    if (error) {
+      console.error("Error fetching characters:", error);
+      return;
+    }
+    if (data) {
+      setCharacter(data);
+    }
+  }
+
+  return (
+    <ul>
+      {Character.map((cha) => (
+        <li key={cha.character_id}>{cha.name}</li>
+      ))}
+    </ul>
+  );
+}
+
+export default App;
